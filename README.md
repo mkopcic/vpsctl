@@ -151,9 +151,19 @@ mijenja (Docker, systemd, pokretanje iz drugog direktorija).
 
 ## Autentikacija
 
-1. SSH kljuc ako je `key:` definiran
-2. Password iz YAML-a
-3. Interaktivni prompt ako nema ni jedno
+1. SSH kljuc iz `key:` (samo kljuc bez passphrasea)
+2. ssh-agent — Windows OpenSSH servis (`\\.\pipe\openssh-ssh-agent`) ili
+   `SSH_AUTH_SOCK` na Linuxu. Kljuc s passphraseom ide ovuda: `ssh-add` jednom,
+   a ako je `key:` zadan i postoji `key.pub`, taj kljuc se nudi prvi.
+3. Password iz YAML-a
+4. Interaktivni prompt ako nema nista od toga (ne u `serve` modu i ne kad se
+   vrti vise servera paralelno)
+
+Na Windowsu je agent servis po defaultu iskljucen. Jednom, kao administrator:
+
+```powershell
+Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent
+```
 
 ---
 

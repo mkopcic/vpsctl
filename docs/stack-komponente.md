@@ -303,7 +303,10 @@ Odluke i nalazi iz Faze 1:
 - **Sigurnost (za Fazu 6):** na shared CWP serveru jedan user može čitati
   fajlove u homeovima drugih usera. Detalji su lokalno, ne u javnom repou.
 - U `~/.ssh` nema privatnog ključa — svi serveri osim mellona traže
-  password. Prije Detecta na više servera: ed25519 ključ + `ssh-copy-id`.
+  password. Prije Detecta na više servera: ed25519 ključ s passphraseom +
+  kopiranje na servere. vpsctl zato sad podržava ssh-agent (Windows named pipe
+  bez go-winio, Unix `SSH_AUTH_SOCK`), jer ključ s passphraseom ne može sam
+  otključati.
 - Više servera paralelno = bez interaktivnog password prompta. Server bez
   ključa/passworda u YAML-u se vrti zasebno (`vpsctl inventory <server>`).
 

@@ -1,6 +1,7 @@
 package sshclient
 
 import (
+	"bytes"
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
@@ -22,9 +23,11 @@ import (
 // --- lazni SSH server za testove ---
 
 type testServer struct {
-	cfg         Config
-	hostKey     ssh.Signer
-	connections atomic.Int32 // koliko TCP konekcija je server primio
+	cfg           Config
+	hostKey       ssh.Signer
+	clientKey     ssh.Signer // kljuc koji server prihvaca (za agent testove)
+	clientPrivate ed25519.PrivateKey
+	connections   atomic.Int32 // koliko TCP konekcija je server primio
 }
 
 // startServer pokrece SSH server na 127.0.0.1 s random portom.
@@ -41,7 +44,22 @@ func startServer(t *testing.T) *testServer {
 		t.Fatal(err)
 	}
 
+	_, clientPriv, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	clientSigner, err := ssh.NewSignerFromKey(clientPriv)
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	serverCfg := &ssh.ServerConfig{
+		PublicKeyCallback: func(c ssh.ConnMetadata, key ssh.PublicKey) (*ssh.Permissions, error) {
+			if c.User() == "test" && bytes.Equal(key.Marshal(), clientSigner.PublicKey().Marshal()) {
+				return nil, nil
+			}
+			return nil, errors.New("nepoznat kljuc")
+		},
 		PasswordCallback: func(c ssh.ConnMetadata, pass []byte) (*ssh.Permissions, error) {
 			if c.User() == "test" && string(pass) == "tajna" {
 				return nil, nil
@@ -61,8 +79,10 @@ func startServer(t *testing.T) *testServer {
 	port, _ := strconv.Atoi(portStr)
 
 	srv := &testServer{
-		cfg:     Config{User: "test", Host: host, Port: port, Password: "tajna"},
-		hostKey: signer,
+		cfg:           Config{User: "test", Host: host, Port: port, Password: "tajna"},
+		hostKey:       signer,
+		clientKey:     clientSigner,
+		clientPrivate: clientPriv,
 	}
 
 	go func() {

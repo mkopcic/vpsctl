@@ -111,7 +111,7 @@ func printInventory(r inventoryResult) {
 	if r.Err != nil {
 		msg := friendlyError("", r.Err.Error())
 		if strings.Contains(msg, "unable to authenticate") {
-			msg = "nema kljuca ni passworda u servers.yaml — pokreni: vpsctl inventory " + r.Server
+			msg = "auth nije uspio (key, ssh-agent, password) — provjeri `ssh-add -l` ili pokreni zasebno: vpsctl inventory " + r.Server
 		}
 		output.Fail("%s — %s", r.Server, msg)
 		return

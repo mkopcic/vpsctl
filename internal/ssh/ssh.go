@@ -73,10 +73,16 @@ func Dial(ctx context.Context, cfg Config) (*Client, error) {
 		return nil, err
 	}
 
+	// Agent treba samo tijekom handshakea (auth), poslije se zatvara
+	agentMethod, agentConn := agentAuth(cfg.Key)
+	if agentConn != nil {
+		defer agentConn.Close()
+	}
+
 	hs := &handshake{}
 	clientConfig := &ssh.ClientConfig{
 		User:            cfg.User,
-		Auth:            buildAuth(cfg, hs.pauseDeadline),
+		Auth:            buildAuth(cfg, agentMethod, hs.pauseDeadline),
 		HostKeyCallback: kh.check,
 	}
 
@@ -198,15 +204,23 @@ func RunCommand(ctx context.Context, cfg Config, command string) (Result, error)
 	return client.Run(ctx, command)
 }
 
-// buildAuth slaze auth metode. beforePrompt se zove prije svakog
-// interaktivnog upisa passworda (pauzira deadline handshakea).
-func buildAuth(cfg Config, beforePrompt func()) []ssh.AuthMethod {
+// buildAuth slaze auth metode, redom: kljuc iz fajla, ssh-agent, password
+// iz configa, interaktivni prompt. agentMethod je nil ako agent ne radi.
+// beforePrompt se zove prije svakog interaktivnog upisa passworda
+// (pauzira deadline handshakea).
+func buildAuth(cfg Config, agentMethod ssh.AuthMethod, beforePrompt func()) []ssh.AuthMethod {
 	var methods []ssh.AuthMethod
 
+	// Kljuc s passphraseom ovdje padne (PassphraseMissingError) — to je
+	// ocekivano, isti kljuc onda dolazi kroz agent.
 	if cfg.Key != "" {
 		if signer, err := loadKey(cfg.Key); err == nil {
 			methods = append(methods, ssh.PublicKeys(signer))
 		}
+	}
+
+	if agentMethod != nil {
+		methods = append(methods, agentMethod)
 	}
 
 	if cfg.Password != "" {
