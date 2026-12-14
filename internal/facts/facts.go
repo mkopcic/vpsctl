@@ -196,7 +196,9 @@ func ParsePHP(s string) []PHP {
 
 	sc := bufio.NewScanner(strings.NewReader(s))
 	for sc.Scan() {
-		fields := strings.Split(sc.Text(), "\t")
+		// TrimRight: fixture s CRLF (git autocrlf na Windowsu) bi inace
+		// ostavio \r na zadnjem polju i "default" se ne bi poklopio.
+		fields := strings.Split(strings.TrimRight(sc.Text(), "\r"), "\t")
 
 		if len(fields) == 2 && fields[0] == "default" {
 			defaultBin = fields[1]

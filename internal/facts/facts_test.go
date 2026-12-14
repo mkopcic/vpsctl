@@ -189,3 +189,11 @@ func sign(n int) int {
 	}
 	return 0
 }
+
+func TestParsePHPCRLF(t *testing.T) {
+	// Isti izlaz kao na Debianu, ali s Windows zavrsecima redaka
+	got := ParsePHP(strings.ReplaceAll(fixture(t, "php-debian-virtualmin"), "\n", "\r\n"))
+	if len(got) != 3 || !got[2].Default || got[2].Binary != "/usr/bin/php8.3" {
+		t.Errorf("CRLF ulaz: got %+v", got)
+	}
+}
