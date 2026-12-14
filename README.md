@@ -26,6 +26,9 @@ go build -o vpsctl.exe .
 | `vpsctl update <server\|all>` | System update (apt/yum/apk) |
 | `vpsctl restart <server\|all> <servis>` | Restart systemd servisa |
 | `vpsctl history [server]` | Prikazi job history iz baze |
+| `vpsctl trust <server\|all>` | Dodaj host kljuc servera u known_hosts |
+| `vpsctl certs [domena...]` | Provjeri TLS certifikate (istek, lanac, domena) |
+| `vpsctl inventory [server\|all] [--json]` | OS, panel i PHP verzije (read-only) |
 | `vpsctl serve` | Pokreni HTTP API server + Web UI |
 
 ### Primjeri
@@ -39,6 +42,10 @@ vpsctl update mellon
 vpsctl restart mellon nginx
 vpsctl history
 vpsctl history mellon --limit 50
+vpsctl trust mellon
+vpsctl certs
+vpsctl inventory mellon
+vpsctl inventory --json
 vpsctl serve
 vpsctl serve --port 9000
 ```
@@ -181,10 +188,14 @@ vpsctl/
 │   ├── root.go, version.go, list.go
 │   ├── ping.go, exec.go, update.go
 │   ├── restart.go, history.go, serve.go
+│   ├── trust.go, certs.go, inventory.go
 ├── internal/
 │   ├── config/config.go
 │   ├── ssh/ssh.go + hostkeys.go
 │   ├── ops/ops.go          (SSH + history + log, dijele ga CLI i API)
+│   ├── host/               (Host interface, SSH implementacija, Fake za testove)
+│   ├── facts/              (OS, panel, PHP verzije — read-only inventory)
+│   ├── certs/certs.go      (provjera TLS certifikata)
 │   ├── output/output.go
 │   ├── logger/logger.go
 │   ├── store/store.go + job.go
@@ -218,5 +229,10 @@ vpsctl/
 - [x] SQLite job history
 - [x] Web GUI (embed)
 - [x] Error handling (SilenceUsage, friendlyError)
+- [x] known_hosts provjera + vpsctl trust
+- [x] vpsctl certs
+- [x] API token, env staze, graceful shutdown
+- [x] vpsctl inventory (OS, panel, PHP)
+- [ ] apps.yaml + Detect komponenti, doctor, stack check
 - [ ] Docker deploy
 - [ ] vpsctl ssh — interaktivni shell
