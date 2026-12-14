@@ -126,6 +126,11 @@ servers:
 
 > `servers.yaml` nije na gitu. Koristi `servers.example.yaml` kao predlozak.
 
+`apps.yaml` opisuje appove (server, panel user, path, PHP, baza, `requires`).
+Isto nije na gitu — predlozak je `configs/apps.example.yaml`. Pri ucitavanju se
+provjerava da svaki `server` postoji u `servers.yaml` i da su `path` i
+`panel_user` sigurni za shell.
+
 ### Env varijable
 
 Sve staze imaju default relativan na working directory; env varijabla ga
@@ -134,6 +139,7 @@ mijenja (Docker, systemd, pokretanje iz drugog direktorija).
 | Varijabla | Default | Sto je |
 |---|---|---|
 | `VPSCTL_CONFIG` | `configs/servers.yaml` | Put do config fajla |
+| `VPSCTL_APPS` | `apps.yaml` pored `servers.yaml` | Put do apps configa |
 | `VPSCTL_DATA` | `data` | Direktorij za SQLite bazu (`vpsctl.db`) |
 | `VPSCTL_LOG_FILE` | `logs/vpsctl.log` | Log fajl. U `serve` modu bez ove varijable log ide na stdout |
 | `VPSCTL_KNOWN_HOSTS` | `~/.ssh/known_hosts` | Provjera host kljuceva |
@@ -204,8 +210,8 @@ vpsctl/
 │       ├── web.go
 │       └── static/ (index.html, style.css, app.js)
 ├── configs/
-│   ├── servers.yaml (nije na gitu)
-│   └── servers.example.yaml
+│   ├── servers.yaml, apps.yaml (nisu na gitu)
+│   └── servers.example.yaml, apps.example.yaml
 ├── data/    (nije na gitu)
 ├── logs/    (nije na gitu)
 └── main.go
@@ -233,6 +239,7 @@ vpsctl/
 - [x] vpsctl certs
 - [x] API token, env staze, graceful shutdown
 - [x] vpsctl inventory (OS, panel, PHP)
-- [ ] apps.yaml + Detect komponenti, doctor, stack check
+- [x] apps.yaml + ucitavanje i validacija
+- [ ] Detect komponenti, doctor, stack check
 - [ ] Docker deploy
 - [ ] vpsctl ssh — interaktivni shell

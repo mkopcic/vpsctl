@@ -1,0 +1,16 @@
+# Kopiraj u configs/apps.yaml (nije na gitu). Vidi docs/stack-komponente.md, §1.
+# Path: VPSCTL_APPS, inace apps.yaml pored servers.yaml.
+apps:
+  - name: rezervacije
+    server: my-server               # ime iz servers.yaml
+    panel_user: deploy              # vlasnik domene u panelu
+    path: /home/deploy/apps/rezervacije
+    domain: rezervacije.example.com
+    php: "8.3"                      # minor verzija
+    db:
+      engine: mariadb               # mariadb | mysql | pgsql | sqlite
+      name: rezervacije
+    requires: [mariadb, redis, imagick, chrome, "node:22"]
+    workers:
+      - name: queue
+        command: artisan queue:work --sleep=3 --tries=3

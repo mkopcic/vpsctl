@@ -277,7 +277,7 @@ Svaka faza je zatvorena cjelina koja je korisna sama za sebe.
 - [x] Preduvjeti 1–4 iz tablice gore (SSH refaktor + `vpsctl trust`)
 - [x] `Host` interface + SSH implementacija + fake (`internal/host`)
 - [x] `facts`: OS obitelj (`/etc/os-release`), panel (postoji li `virtualmin` / `/usr/local/cwpsrv`), PHP verzije (`internal/facts`, `vpsctl inventory [--json]`)
-- [ ] `configs/apps.yaml` + učitavanje
+- [x] `configs/apps.yaml` + učitavanje (`config.LoadApps`, validacija protiv `servers.yaml`, `VPSCTL_APPS`). Nacrt s 33 appa iz VS Code Dashboarda; `apps.yaml` nije na gitu (repo je javan), predložak je `apps.example.yaml`
 - [ ] Detect za sve komponente iz ovog dokumenta
 
 **Go koncepti:** interfacei kao arhitektura, `context.Context`, `os/exec`-stil
@@ -297,6 +297,13 @@ Odluke i nalazi iz Faze 1:
   dovoljno — panel adapter mora znati koji binary pripada FPM poolu appa.
 - Default `php` u neinteraktivnom SSH shellu na mellonu je Remi 8.4, ne CWP
   glavni PHP. Još jedan razlog za pravilo "nikad golo `php`".
+- Više unosa u `servers.yaml` je često isti fizički server (CWP user po
+  domeni). Unos je po useru jer se tako spaja; root unos istog servera služi
+  za inventory/doctor cijelog servera.
+- **Sigurnost (za Fazu 6):** na shared CWP serveru jedan user može čitati
+  fajlove u homeovima drugih usera. Detalji su lokalno, ne u javnom repou.
+- U `~/.ssh` nema privatnog ključa — svi serveri osim mellona traže
+  password. Prije Detecta na više servera: ed25519 ključ + `ssh-copy-id`.
 - Više servera paralelno = bez interaktivnog password prompta. Server bez
   ključa/passworda u YAML-u se vrti zasebno (`vpsctl inventory <server>`).
 
@@ -342,6 +349,7 @@ Radi se **zadnja**, nakon Faze 6 i Kubernetesa (najveći rizik, najmanja korist)
 ### Faza 6 — audit / health
 - [ ] `composer self-update`, verzije paketa, istekli certifikati
 - [ ] Redis/DB bind na `127.0.0.1`, `requirepass` postavljen, phpMyAdmin zaštićen
+- [ ] Izolacija usera na shared serveru: home 711, `.env` nije čitljiv drugim userima (nalaz iz Faze 1)
 - [ ] Periodično iz `serve` moda (`time.Ticker`), rezultat u Web UI i kasnije Prometheus (`plan-tjedan-9-15.md`, Tjedan 14)
 
 ---

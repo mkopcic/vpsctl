@@ -4,3 +4,4 @@ configs/servers.yaml
 logs/
 data/
 .claude/worktrees/
+configs/apps.yaml
