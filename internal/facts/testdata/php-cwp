@@ -1,0 +1,6 @@
+default	/usr/local/bin/php
+/usr/local/bin/php	/usr/local/bin/php	7.4.33
+/opt/alt/php-fpm82/usr/bin/php	/opt/alt/php-fpm82/usr/bin/php	8.2.26
+/opt/alt/php-fpm81/usr/bin/php	/opt/alt/php-fpm81/usr/bin/php	8.1.31
+/opt/alt/php-fpm83/usr/bin/php	/opt/alt/php-fpm83/usr/bin/php	
+/usr/bin/php84-cgi	/usr/bin/php84-cgi	Usage: php84-cgi [-q] [-h]

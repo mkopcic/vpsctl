@@ -1,0 +1,5 @@
+default	/usr/bin/php8.3
+/usr/bin/php	/usr/bin/php8.3	8.3.14
+/usr/bin/php8.1	/usr/bin/php8.1	8.1.31
+/usr/bin/php8.3	/usr/bin/php8.3	8.3.14
+/usr/bin/php8.2	/usr/bin/php8.2	8.2.26

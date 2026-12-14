@@ -203,9 +203,12 @@ Ovo je mjesto gdje interfacei postaju **arhitektura**, a ne samo
 ```go
 // internal/host — sve što komponenta smije raditi sa serverom
 type Host interface {
-    Run(ctx context.Context, cmd string) (Result, error)
-    Facts() Facts // OS obitelj, panel, PHP verzije — skupljeno jednom
+    Name() string
+    Run(ctx context.Context, cmd string) (Result, error) // exit != 0 nije error
 }
+
+// internal/facts — OS obitelj, panel, PHP verzije, skupljeno jednom
+func Gather(ctx context.Context, h host.Host) (Facts, error)
 
 type Result struct {
     Stdout, Stderr string
@@ -272,8 +275,8 @@ Svaka faza je zatvorena cjelina koja je korisna sama za sebe.
 
 ### Faza 1 — inventory (read-only)
 - [x] Preduvjeti 1–4 iz tablice gore (SSH refaktor + `vpsctl trust`)
-- [ ] `Host` interface + SSH implementacija + fake
-- [ ] `facts`: OS obitelj (`/etc/os-release`), panel (postoji li `virtualmin` / `/usr/local/cwpsrv`), PHP verzije
+- [x] `Host` interface + SSH implementacija + fake (`internal/host`)
+- [x] `facts`: OS obitelj (`/etc/os-release`), panel (postoji li `virtualmin` / `/usr/local/cwpsrv`), PHP verzije (`internal/facts`, `vpsctl inventory [--json]`)
 - [ ] `configs/apps.yaml` + učitavanje
 - [ ] Detect za sve komponente iz ovog dokumenta
 
@@ -281,6 +284,21 @@ Svaka faza je zatvorena cjelina koja je korisna sama za sebe.
 rezultat (stdout/stderr/exit), table-driven testovi s fake hostom, `testdata/` fixture fajlovi.
 
 **Gotovo kad:** `vpsctl inventory mellon` ispiše OS, panel i PHP verzije, bez ijedne promjene na serveru.
+
+Odluke i nalazi iz Faze 1:
+- `Facts` nije metoda na `Host`, nego `facts.Gather(ctx, h)`. Inače bi
+  `host` morao importati `facts`, a fake bi morao glumiti i facts. Ovako je
+  `Host` samo `Run`, a fake je mapa komanda → odgovor.
+- `Host.Run` ne vraća error za exit != 0 (za razliku od `sshclient.Run`).
+  Za Detect je "nije instalirano" normalan odgovor, ne greška.
+- Na mellonu (CWP, Rocky 9) postoji **više patch verzija iste minor verzije**:
+  8.3.9 (`/usr/local/bin/php`, CWP glavni) i 8.3.21 (`/opt/alt/php-fpm83`),
+  8.4.24 (alt) i 8.4.28 (Remi). `php: "8.3"` u `apps.yaml` zato nije
+  dovoljno — panel adapter mora znati koji binary pripada FPM poolu appa.
+- Default `php` u neinteraktivnom SSH shellu na mellonu je Remi 8.4, ne CWP
+  glavni PHP. Još jedan razlog za pravilo "nikad golo `php`".
+- Više servera paralelno = bez interaktivnog password prompta. Server bez
+  ključa/passworda u YAML-u se vrti zasebno (`vpsctl inventory <server>`).
 
 ### Faza 2 — doctor + stack check
 - [ ] Matrica PHP verzije × ekstenzije
